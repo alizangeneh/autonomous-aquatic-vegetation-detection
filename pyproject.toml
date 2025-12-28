@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autonomous-aquatic-vegetation-detection"
+version = "0.1.0"
+description = "Engineering-oriented pipeline for autonomous aquatic vegetation detection under real-world sensing conditions."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+
+authors = [
+{name = "Ali Zangeneh"}
+]
+
+keywords = [
+"autonomous systems",
+"aquatic sensing",
+"environmental monitoring",
+"machine learning",
+"robotics",
+"computer vision",
+"engineering doctorate"
+]
+
+classifiers = [
+"Development Status :: 3 - Alpha",
+"Intended Audience :: Science/Research",
+"License :: OSI Approved :: MIT License",
+"Programming Language :: Python :: 3",
+"Programming Language :: Python :: 3.9",
+"Programming Language :: Python :: 3.10",
+"Programming Language :: Python :: 3.11",
+"Topic :: Scientific/Engineering :: Artificial Intelligence",
+"Topic :: Scientific/Engineering :: Image Processing",
+"Topic :: Scientific/Engineering :: Robotics"
+]
+
+dependencies = [
+"numpy>=1.23",
+"pillow>=9.0",
+"scipy>=1.9",
+"torch>=2.0",
+"tqdm>=4.65",
+"pyyaml>=6.0"
+]
+
+[project.optional-dependencies]
+dev = [
+"pytest>=7.0",
+"black>=23.0",
+"isort>=5.12",
+"flake8>=6.0"
+]
+
+[tool.setuptools]
+packages = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "."
+
+[tool.black]
+line-length = 88
+target-version = ["py39"]
+
+[tool.isort]
+profile = "black"
+line_length = 88
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

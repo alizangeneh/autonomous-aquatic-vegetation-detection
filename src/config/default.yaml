@@ -1,0 +1,101 @@
+# Project-wide configuration for:
+# Autonomous Aquatic Vegetation Detection Using Multimodal Sensing
+
+project:
+  name: "autonomous-aquatic-vegetation-detection"
+  seed: 42
+  device: "auto"          # "auto" | "cpu" | "cuda"
+  log_level: "INFO"       # "DEBUG" | "INFO" | "WARNING" | "ERROR"
+  output_dir: "reports"
+
+paths:
+  data_dir: "data"
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  simulated_dir: "data/simulated_water_noise"
+  figures_dir: "reports/figures"
+  checkpoints_dir: "reports/checkpoints"
+  logs_dir: "reports/logs"
+
+data:
+  dataset_name: "placeholder"
+  image_size: [512, 512]          # [H, W]
+  channels: ["rgb"]               # e.g., ["rgb"], ["rgb", "nir"], ["rgb", "depth"]
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+
+preprocess:
+  normalize: true
+  normalize_mode: "imagenet"      # "imagenet" | "0_1" | "standard"
+  to_grayscale: false
+  resize: true
+  keep_aspect_ratio: true
+
+sensing:
+  # Parameters inspired by aquatic remote sensing issues:
+  # turbidity, sun glint, wave-induced blur, and attenuation.
+  apply_water_noise: true
+  attenuation:
+    enabled: true
+    method: "beer_lambert"
+    k_range: [0.02, 0.25]         # attenuation coefficient range (synthetic)
+  turbidity:
+    enabled: true
+    strength_range: [0.0, 0.6]    # 0 = clear, higher = more turbidity
+  sun_glint:
+    enabled: true
+    probability: 0.35
+    intensity_range: [0.2, 0.9]
+  wave_blur:
+    enabled: true
+    probability: 0.30
+    kernel_size_range: [3, 11]    # odd integers recommended
+  sensor_dropout:
+    enabled: false
+    probability: 0.05
+
+augmentation:
+  enabled: true
+  horizontal_flip: 0.5
+  vertical_flip: 0.1
+  rotation_degrees: 15
+  brightness_range: [0.8, 1.2]
+  contrast_range: [0.8, 1.2]
+
+model:
+  task: "segmentation"            # "segmentation" | "classification" | "detection"
+  architecture: "unet"            # "unet" | "deeplab"
+  num_classes: 2                  # vegetation vs background (default)
+  backbone: "resnet34"            # placeholder (only used if implemented)
+  pretrained: false
+  dropout: 0.1
+
+training:
+  epochs: 50
+  batch_size: 8
+  learning_rate: 0.0003
+  optimizer: "adamw"              # "adam" | "adamw" | "sgd"
+  weight_decay: 0.01
+  scheduler: "cosine"             # "cosine" | "step" | "none"
+  warmup_epochs: 3
+  mixed_precision: true
+  num_workers: 4
+  save_best_only: true
+  metric_to_monitor: "val_iou"    # e.g., "val_loss", "val_iou", "val_f1"
+
+evaluation:
+  metrics: ["iou", "f1", "precision", "recall"]
+  threshold: 0.5
+  robustness_suite:
+    enabled: true
+    tests:
+      - "turbidity_sweep"
+      - "glint_probability_sweep"
+      - "wave_blur_sweep"
+      - "attenuation_sweep"
+
+reproducibility:
+  deterministic: false
+  cudnn_benchmark: true
